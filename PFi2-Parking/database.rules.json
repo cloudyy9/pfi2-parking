@@ -1,0 +1,23 @@
+{
+ "rules": {
+  "lots": {
+   ".read": true,
+   "$lot": {
+    ".write": "auth != null && auth.token.role === 'sensor' && auth.token.lot === $lot && $lot.matches(/^[A-D]$/) && newData.exists()",
+    ".validate": "newData.hasChildren(['occupied','updatedAt']) && newData.child('updatedAt').val() <= now + 30000 && (!data.exists() || newData.child('updatedAt').val() >= data.child('updatedAt').val())",
+    "occupied": {".validate":"newData.isNumber() && newData.val() >= 0 && newData.val() % 1 === 0"},
+    "updatedAt": {".validate":"newData.isNumber() && newData.val() > 1000000000000"},
+    "capacity": {".validate":"newData.isNumber() && newData.val() > 0 && newData.val() % 1 === 0"},
+    "$other": {".validate":false}
+   }
+  },
+  "gate_events": {
+   ".read":"auth != null && (auth.token.role === 'staff' || auth.token.role === 'admin')",
+   ".indexOn":["timestamp"],
+   "$event":{
+    ".write":"auth != null && auth.token.role === 'sensor' && !data.exists() && newData.child('gate').val() === auth.token.lot",
+    ".validate":"newData.hasChildren(['gate','type','timestamp']) && newData.child('timestamp').isNumber() && (newData.child('type').val() === 'entry' || newData.child('type').val() === 'exit')"
+   }
+  }
+ }
+}
